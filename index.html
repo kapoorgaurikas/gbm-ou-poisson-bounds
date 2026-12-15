@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homework 10 — GBM vs. Ornstein–Uhlenbeck, Multinomial–Poisson Limit &amp; Concentration Inequalities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F3F1EC;
+      --ink: #161615;
+      --ink-muted: #575651;
+      --ink-faint: #8A8880;
+      --border: #E2DFD7;
+      --border-strong: #C9C5B9;
+      --accent: #183A37;
+      --accent-soft: #EBF1F0;
+      --terracotta: #B5492B;
+      --navy: #1E3A5F;
+      --mono: 'IBM Plex Mono', monospace;
+      --serif: 'Newsreader', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid rgba(24, 58, 55, 0.18);
+    }
+
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    nav.tabs button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    nav.tabs button:hover { color: var(--ink); }
+
+    nav.tabs button.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    main.container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 32px 28px 64px;
+    }
+
+    .intro-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .intro-strip h1 {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .intro-strip p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      max-width: 740px;
+    }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #161615;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 5px;
+      border: 1px solid #161615;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-dark:hover { background: #2D2D2A; }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-outline.active-preset {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 315px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    .sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .sidebar-card h2 {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+
+    .control-header label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .control-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .formula-box {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      line-height: 1.55;
+      margin-top: 14px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .plots-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .plot-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .plot-row-2 { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px 20px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .chart-subtitle {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 4px;
+      background: #FCFBF9;
+      border: 1px solid #ECEAE3;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .metric-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      margin-top: 2px;
+      font-family: var(--mono);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    table.data-table th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 9px 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .callout-note {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 12px 15px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .callout-note strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-tag">HW 10 · Lab</span>
+    <span class="brand-title">GBM vs. Ornstein–Uhlenbeck, Multinomial–Poisson Limit &amp; Inequalities</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="active" data-tab="part1">1 · GBM vs. Ornstein–Uhlenbeck</button>
+    <button data-tab="part2">2 · Multinomial → Poisson Limit</button>
+    <button data-tab="part3">3 · Markov &amp; Chebyshev Bounds</button>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="intro-strip">
+    <div>
+      <h1>Stochastic Differential Equations, Asymptotic Limits &amp; Concentration</h1>
+      <p>Side-by-side trajectory simulation comparing Geometric Brownian Motion and Mean-Reverting Ornstein–Uhlenbeck processes, empirical verification of the Multinomial-to-Poisson convergence theorem, and tail probability bounding via Markov and Chebyshev inequalities.</p>
+    </div>
+    <button class="btn-dark" id="btn-export-csv">Export Current Run (.csv)</button>
+  </div>
+
+  <!-- =========================================================
+       PART 1: GBM vs ORNSTEIN-UHLENBECK
+       ========================================================= -->
+  <section id="part1" class="lab-panel active">
+    <div class="workspace-grid">
+      <aside class="sidebar-card">
+        <h2>1 · SDE Simulation Parameters</h2>
+
+        <div class="control-group">
+          <label style="font-size:12.5px; font-weight:500; display:block; margin-bottom:6px;">Discretization Scheme</label>
+          <div class="preset-bar">
+            <button class="btn-outline active-preset" data-scheme="exact">Exact Transition</button>
+            <button class="btn-outline" data-scheme="euler">Euler–Maruyama</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="x0-slider">Initial Value (X₀ = S₀)</label>
+            <span class="control-val" id="x0-val">10.0</span>
+          </div>
+          <input type="range" id="x0-slider" min="2" max="25" step="1" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="mu-slider">GBM Drift (μ)</label>
+            <span class="control-val" id="mu-val">0.12</span>
+          </div>
+          <input type="range" id="mu-slider" min="-0.20" max="0.40" step="0.02" value="0.12">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="theta-slider">OU Mean-Reversion Speed (θ)</label>
+            <span class="control-val" id="theta-val">1.80</span>
+          </div>
+          <input type="range" id="theta-slider" min="0.2" max="5.0" step="0.2" value="1.80">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="ou-mean-slider">OU Equilibrium Mean (m)</label>
+            <span class="control-val" id="ou-mean-val">10.0</span>
+          </div>
+          <input type="range" id="ou-mean-slider" min="4" max="20" step="1" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="sigma-slider">Diffusion Volatility (σ)</label>
+            <span class="control-val" id="sigma-val">0.35</span>
+          </div>
+          <input type="range" id="sigma-slider" min="0.05" max="0.90" step="0.05" value="0.35">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="T1-slider">Time Horizon (T)</label>
+            <span class="control-val" id="T1-val">5.0</span>
+          </div>
+          <input type="range" id="T1-slider" min="1" max="15" step="0.5" value="5.0">
+        </div>
+
+        <button class="btn-dark" id="btn-resim-1" style="width:100%; justify-content:center;">Resimulate Coupled Paths</button>
+
+        <div class="formula-box">
+          GBM: dSₜ = μSₜdt + σSₜdWₜ<br>
+          Sₜ = S₀ exp((μ - ½σ²)t + σWₜ)<br><br>
+          OU: dXₜ = θ(m - Xₜ)dt + σ_ou dWₜ<br>
+          Var(X_∞) = σ_ou² / (2θ)
+        </div>
+      </aside>
+
+      <div class="plots-stack">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">GBM Terminal E[S_T]</div>
+            <div class="metric-value" id="m-gbm-mean" style="color:var(--accent);">—</div>
+            <div class="metric-sub" id="m-gbm-theo">Theory: S₀e^(μT) = —</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">GBM Terminal SD(S_T)</div>
+            <div class="metric-value" id="m-gbm-sd">—</div>
+            <div class="metric-sub">Grows exponentially with T</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">OU Terminal E[X_T]</div>
+            <div class="metric-value" id="m-ou-mean" style="color:var(--terracotta);">—</div>
+            <div class="metric-sub" id="m-ou-theo">Theory: m = 10.00</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">OU Terminal SD(X_T)</div>
+            <div class="metric-value" id="m-ou-sd">—</div>
+            <div class="metric-sub" id="m-ou-sd-theo">Stationary: σ_ou/√(2θ)</div>
+          </div>
+        </div>
+
+        <div class="plot-row-2">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">1. Geometric Brownian Motion (GBM)</div>
+                <div class="chart-subtitle">Multiplicative noise: positive support, skewed fan-out, non-stationary variance</div>
+              </div>
+              <div class="legend-inline">
+                <span><span class="legend-dot" style="background:#183A37;"></span>Paths</span>
+                <span><span class="legend-dot" style="background:#B5492B;"></span>E[Sₜ]</span>
+              </div>
+            </div>
+            <canvas id="canvas-gbm" height="250"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">2. Ornstein–Uhlenbeck (Mean-Reverting)</div>
+                <div class="chart-subtitle">Additive noise + elastic restoring pull toward m; converges to stationary Gaussian</div>
+              </div>
+              <div class="legend-inline">
+                <span><span class="legend-dot" style="background:#1E3A5F;"></span>Paths</span>
+                <span><span class="legend-dot" style="background:#B5492B;"></span>m ± 2σ_∞</span>
+              </div>
+            </div>
+            <canvas id="canvas-ou" height="250"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Terminal Density Comparison at t = T (M = 1,500 Paths Driven by Shared Brownian Motion)</div>
+              <div class="chart-subtitle">Right-skewed Lognormal terminal distribution of GBM vs. symmetric Gaussian stationary distribution of OU</div>
+            </div>
+          </div>
+          <canvas id="canvas-sde-hist" height="210"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Structural &amp; Asymptotic Comparison: GBM vs. Ornstein–Uhlenbeck</div>
+              <div class="chart-subtitle">Empirical moments from M = 1,500 simulated trajectories vs. closed-form analytical properties</div>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Geometric Brownian Motion (GBM)</th>
+                <th>Ornstein–Uhlenbeck (OU)</th>
+              </tr>
+            </thead>
+            <tbody id="table-1-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PART 2: MULTINOMIAL TO POISSON LIMIT
+       ========================================================= -->
+  <section id="part2" class="lab-panel">
+    <div class="workspace-grid">
+      <aside class="sidebar-card">
+        <h2>2 · Asymptotic Limit Controls</h2>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="n-mult-slider">Multinomial Trials (n)</label>
+            <span class="control-val" id="n-mult-val">n = 60</span>
+          </div>
+          <input type="range" id="n-mult-slider" min="10" max="1000" step="10" value="60">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="l1-slider">Fixed Rate λ₁ (p₁ = λ₁/n)</label>
+            <span class="control-val" id="l1-val">λ₁ = 2.0</span>
+          </div>
+          <input type="range" id="l1-slider" min="0.5" max="6.0" step="0.5" value="2.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="l2-slider">Fixed Rate λ₂ (p₂ = λ₂/n)</label>
+            <span class="control-val" id="l2-val">λ₂ = 3.5</span>
+          </div>
+          <input type="range" id="l2-slider" min="0.5" max="6.0" step="0.5" value="3.5">
+        </div>
+
+        <button class="btn-dark" id="btn-resim-2" style="width:100%; justify-content:center;">Resimulate 5,000 Trials</button>
+
+        <div class="formula-box">
+          (X₁, X₂, X₀) ~ Mult(n; λ₁/n, λ₂/n, 1 - (λ₁+λ₂)/n)<br><br>
+          lim_{n→∞} P(X₁=k₁, X₂=k₂)<br>
+          = (e^(-λ₁)λ₁^k₁ / k₁!) · (e^(-λ₂)λ₂^k₂ / k₂!)
+        </div>
+      </aside>
+
+      <div class="plots-stack">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Category 1 Prob p₁ = λ₁/n</div>
+            <div class="metric-value" id="m-p1">—</div>
+            <div class="metric-sub">Vanishes O(1/n) as n → ∞</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Total Variation Distance</div>
+            <div class="metric-value" id="m-tvd" style="color:var(--accent);">—</div>
+            <div class="metric-sub">½ Σ |P_Bin(k) - P_Pois(k)| = O(1/n)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Empirical Cov(X₁, X₂)</div>
+            <div class="metric-value" id="m-cov">—</div>
+            <div class="metric-sub" id="m-cov-theo">Theory: -λ₁λ₂/n → 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Empirical Mean E[X₁]</div>
+            <div class="metric-value" id="m-x1-mean">—</div>
+            <div class="metric-sub" id="m-x1-theo">Fixed λ₁ = 2.00</div>
+          </div>
+        </div>
+
+        <div class="plot-row-2">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Category 1 PMF: Multinomial vs. Poisson(λ₁)</div>
+                <div class="chart-subtitle">Bars = Empirical Multinomial count; Dots/Line = Exact Poisson(λ₁) PMF</div>
+              </div>
+            </div>
+            <canvas id="canvas-mult-pmf" height="240"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Convergence Rate: TVD &amp; Covariance vs. n</div>
+                <div class="chart-subtitle">Le Cam's bound: Total Variation Distance decays as O(λ²/n) → 0</div>
+              </div>
+            </div>
+            <canvas id="canvas-tvd-curve" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="callout-note">
+          <strong>Asymptotic Independence &amp; Poissonization:</strong> For finite <em>n</em>, Multinomial counts are negatively correlated with <code>Cov(X₁, X₂) = -n p₁ p₂ = -λ₁λ₂ / n</code> because every trial landing in category 1 reduces trials available for category 2. As <code>n → ∞</code> with <code>pⱼ = λⱼ/n</code>, this negative covariance vanishes at rate <code>O(1/n)</code> and the joint PMF factorizes into independent <code>Poisson(λ₁) × Poisson(λ₂)</code> distributions.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PART 3: MARKOV & CHEBYSHEV INEQUALITIES
+       ========================================================= -->
+  <section id="part3" class="lab-panel">
+    <div class="workspace-grid">
+      <aside class="sidebar-card">
+        <h2>3 · Distribution &amp; Threshold</h2>
+
+        <div class="control-group">
+          <label style="font-size:12.5px; font-weight:500; display:block; margin-bottom:6px;">Distribution Family</label>
+          <div class="preset-bar">
+            <button class="btn-outline active-preset" data-dist="exp">Exponential (Cont.)</button>
+            <button class="btn-outline" data-dist="normal">Normal |Z| (Cont.)</button>
+            <button class="btn-outline" data-dist="poisson">Poisson (Discrete)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="rate3-slider">Distribution Rate / Scale</label>
+            <span class="control-val" id="rate3-val">1.00</span>
+          </div>
+          <input type="range" id="rate3-slider" min="0.5" max="4.0" step="0.25" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="k3-slider">Deviation Multiplier (k · σ)</label>
+            <span class="control-val" id="k3-val">k = 2.00 σ</span>
+          </div>
+          <input type="range" id="k3-slider" min="1.05" max="4.5" step="0.05" value="2.0">
+        </div>
+
+        <div class="formula-box">
+          Markov (X ≥ 0, a &gt; 0):<br>
+          P(X ≥ a) ≤ E[X] / a<br><br>
+          Chebyshev (σ² &lt; ∞, k &gt; 0):<br>
+          P(|X - μ| ≥ kσ) ≤ 1 / k²
+        </div>
+      </aside>
+
+      <div class="plots-stack">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Exact Tail P(|X-μ| ≥ kσ)</div>
+            <div class="metric-value" id="m-exact-cheb" style="color:var(--accent);">—</div>
+            <div class="metric-sub">True probability mass in tails</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Chebyshev Upper Bound</div>
+            <div class="metric-value" id="m-bound-cheb" style="color:var(--terracotta);">—</div>
+            <div class="metric-sub">1 / k² (Distribution-free)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Exact Markov Tail P(X ≥ a)</div>
+            <div class="metric-value" id="m-exact-markov">—</div>
+            <div class="metric-sub" id="m-a-val">Threshold a = μ + kσ</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Markov Upper Bound</div>
+            <div class="metric-value" id="m-bound-markov">—</div>
+            <div class="metric-sub">E[X] / a ≥ P(X ≥ a)</div>
+          </div>
+        </div>
+
+        <div class="plot-row-2">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Density / PMF &amp; Shaded Tail Region |X - μ| ≥ kσ</div>
+                <div class="chart-subtitle">Visualizing exact tail area vs. distribution-free Chebyshev envelope</div>
+              </div>
+            </div>
+            <canvas id="canvas-tail-dist" height="250"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Tail Decay Comparison Across k ∈ [1.1, 4.5]</div>
+                <div class="chart-subtitle">Chebyshev 1/k² upper bound vs. exact tail probability</div>
+              </div>
+            </div>
+            <canvas id="canvas-cheb-curve" height="250"></canvas>
+          </div>
+        </div>
+
+        <div class="callout-note">
+          <strong>Unified Proof Mechanism (Indicator Inequality):</strong> Both inequalities follow from the deterministic pointwise bound <code>1_{Y ≥ c} ≤ Y / c</code> for any non-negative random variable <code>Y ≥ 0</code> and constant <code>c &gt; 0</code>. Taking expectations (sum for discrete PMFs, Riemann/Lebesgue integral for continuous PDFs) yields Markov's inequality immediately; setting <code>Y = (X - μ)²</code> and <code>c = k²σ²</code> produces Chebyshev's inequality.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const tabBtns = document.querySelectorAll('nav.tabs button');
+  const panels = document.querySelectorAll('.lab-panel');
+  let activeTab = 'part1';
+
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activeTab = btn.dataset.tab;
+      document.getElementById(activeTab).classList.add('active');
+      if (activeTab === 'part1') renderPart1();
+      if (activeTab === 'part2') renderPart2();
+      if (activeTab === 'part3') renderPart3();
+    });
+  });
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, rect.width || canvas.parentElement.clientWidth - 40);
+    const h = parseInt(canvas.getAttribute('height'), 10) || 240;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    return { ctx, w, h };
+  }
+
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function erf(x) {
+    const sign = x >= 0 ? 1 : -1;
+    x = Math.abs(x);
+    const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    const t = 1.0 / (1.0 + p * x);
+    const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+
+  // =========================================================================
+  // PART 1: GBM vs ORNSTEIN-UHLENBECK
+  // =========================================================================
+  let scheme1 = 'exact';
+  let sim1 = null;
+
+  function runPart1() {
+    const X0 = parseFloat(document.getElementById('x0-slider').value);
+    const mu = parseFloat(document.getElementById('mu-slider').value);
+    const theta = parseFloat(document.getElementById('theta-slider').value);
+    const mEq = parseFloat(document.getElementById('ou-mean-slider').value);
+    const sigma = parseFloat(document.getElementById('sigma-slider').value);
+    const T = parseFloat(document.getElementById('T1-slider').value);
+
+    document.getElementById('x0-val').textContent = X0.toFixed(1);
+    document.getElementById('mu-val').textContent = mu.toFixed(2);
+    document.getElementById('theta-val').textContent = theta.toFixed(2);
+    document.getElementById('ou-mean-val').textContent = mEq.toFixed(1);
+    document.getElementById('sigma-val').textContent = sigma.toFixed(2);
+    document.getElementById('T1-val').textContent = T.toFixed(1);
+
+    // Scale OU additive noise proportionally to X0 so visual volatility is directly comparable
+    const sigmaOU = sigma * X0;
+    const steps = 160;
+    const dt = T / steps;
+    const M = 1500;
+
+    const gbmPaths = [];
+    const ouPaths = [];
+    const gbmTerm = [];
+    const ouTerm = [];
+
+    const expThetaDt = Math.exp(-theta * dt);
+    const ouStepStd = sigmaOU * Math.sqrt((1 - Math.exp(-2 * theta * dt)) / (2 * theta));
+
+    for (let m = 0; m < M; m++) {
+      let s = X0;
+      let x = X0;
+      const pG = m < 16 ? [s] : null;
+      const pO = m < 16 ? [x] : null;
+
+      for (let i = 0; i < steps; i++) {
+        const z = randn();
+        if (scheme1 === 'exact') {
+          s = s * Math.exp((mu - 0.5 * sigma * sigma) * dt + sigma * Math.sqrt(dt) * z);
+          x = mEq + (x - mEq) * expThetaDt + ouStepStd * z;
+        } else {
+          s = Math.max(1e-6, s + mu * s * dt + sigma * s * Math.sqrt(dt) * z);
+          x = x + theta * (mEq - x) * dt + sigmaOU * Math.sqrt(dt) * z;
+        }
+        if (pG) { pG.push(s); pO.push(x); }
+      }
+      gbmTerm.push(s);
+      ouTerm.push(x);
+      if (pG) { gbmPaths.push(pG); ouPaths.push(pO); }
+    }
+
+    const mean = a => a.reduce((u, v) => u + v, 0) / a.length;
+    const sd = (a, muA) => Math.sqrt(a.reduce((u, v) => u + (v - muA) ** 2, 0) / (a.length - 1));
+
+    const gbmMeanEmp = mean(gbmTerm);
+    const gbmSdEmp = sd(gbmTerm, gbmMeanEmp);
+    const ouMeanEmp = mean(ouTerm);
+    const ouSdEmp = sd(ouTerm, ouMeanEmp);
+
+    const gbmMeanTheo = X0 * Math.exp(mu * T);
+    const gbmSdTheo = gbmMeanTheo * Math.sqrt(Math.exp(sigma * sigma * T) - 1);
+    const ouMeanTheo = mEq + (X0 - mEq) * Math.exp(-theta * T);
+    const ouSdTheo = sigmaOU * Math.sqrt((1 - Math.exp(-2 * theta * T)) / (2 * theta));
+    const ouSdInf = sigmaOU / Math.sqrt(2 * theta);
+
+    sim1 = {
+      X0, mu, theta, mEq, sigma, sigmaOU, T, steps,
+      gbmPaths, ouPaths, gbmTerm, ouTerm,
+      gbmMeanEmp, gbmSdEmp, gbmMeanTheo, gbmSdTheo,
+      ouMeanEmp, ouSdEmp, ouMeanTheo, ouSdTheo, ouSdInf
+    };
+
+    document.getElementById('m-gbm-mean').textContent = gbmMeanEmp.toFixed(2);
+    document.getElementById('m-gbm-theo').textContent = `Theory: S₀e^(μT) = ${gbmMeanTheo.toFixed(2)}`;
+    document.getElementById('m-gbm-sd').textContent = gbmSdEmp.toFixed(2);
+    document.getElementById('m-ou-mean').textContent = ouMeanEmp.toFixed(2);
+    document.getElementById('m-ou-theo').textContent = `Theory: E[X_T] = ${ouMeanTheo.toFixed(2)}`;
+    document.getElementById('m-ou-sd').textContent = ouSdEmp.toFixed(2);
+    document.getElementById('m-ou-sd-theo').textContent = `Stationary σ_∞ = ${ouSdInf.toFixed(2)}`;
+
+    document.getElementById('table-1-body').innerHTML = `
+      <tr>
+        <td>Stochastic Differential Equation</td>
+        <td>dSₜ = μ Sₜ dt + σ Sₜ dWₜ (Multiplicative noise)</td>
+        <td>dXₜ = θ(m − Xₜ) dt + σ_ou dWₜ (Additive noise)</td>
+      </tr>
+      <tr>
+        <td>Mean Trajectory E[·]</td>
+        <td>S₀ e^(μt) → ${gbmMeanTheo.toFixed(2)} (Emp: ${gbmMeanEmp.toFixed(2)})</td>
+        <td>m + (X₀ − m)e^(−θt) → ${ouMeanTheo.toFixed(2)} (Emp: ${ouMeanEmp.toFixed(2)})</td>
+      </tr>
+      <tr>
+        <td>Variance &amp; Stationarity</td>
+        <td>Non-stationary; SD(S_T) = ${gbmSdTheo.toFixed(2)} (Emp: ${gbmSdEmp.toFixed(2)})</td>
+        <td>Stationary; SD(X_T) = ${ouSdTheo.toFixed(2)} → σ_∞ = ${ouSdInf.toFixed(2)}</td>
+      </tr>
+      <tr>
+        <td>Marginal Distribution at t = T</td>
+        <td>Lognormal(ln S₀ + (μ − ½σ²)T, σ²T) — strictly &gt; 0</td>
+        <td>Gaussian N(m + (X₀−m)e^(−θT), σ_ou²(1−e^(−2θT))/(2θ))</td>
+      </tr>
+    `;
+
+    renderPart1();
+  }
+
+  function renderPart1() {
+    if (!sim1) return;
+    const { X0, mu, theta, mEq, T, steps, gbmPaths, ouPaths, gbmTerm, ouTerm, ouSdInf } = sim1;
+
+    // 1. GBM Canvas
+    const cG = document.getElementById('canvas-gbm');
+    const { ctx: ctxG, w: wG, h: hG } = setupCanvas(cG);
+    const pad = { l: 46, r: 16, t: 16, b: 28 };
+    const pwG = wG - pad.l - pad.r;
+    const phG = hG - pad.t - pad.b;
+
+    let maxG = X0 * Math.exp(mu * T) * 1.4;
+    gbmPaths.forEach(p => p.forEach(v => { if (v > maxG) maxG = v; }));
+    maxG = Math.min(maxG, X0 * 8);
+
+    ctxG.clearRect(0, 0, wG, hG);
+    drawGrid(ctxG, wG, hG, pad, 0, maxG, 0, T);
+
+    gbmPaths.forEach((path, idx) => {
+      ctxG.strokeStyle = idx === 0 ? '#183A37' : 'rgba(24, 58, 55, 0.22)';
+      ctxG.lineWidth = idx === 0 ? 2 : 1.1;
+      ctxG.beginPath();
+      path.forEach((v, i) => {
+        const cx = pad.l + (i / steps) * pwG;
+        const cy = pad.t + phG - (Math.min(v, maxG) / maxG) * phG;
+        if (i === 0) ctxG.moveTo(cx, cy); else ctxG.lineTo(cx, cy);
+      });
+      ctxG.stroke();
+    });
+
+    // Analytical E[S_t]
+    ctxG.strokeStyle = '#B5492B';
+    ctxG.setLineDash([5, 4]);
+    ctxG.lineWidth = 2.2;
+    ctxG.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const tv = (T * i) / 100;
+      const ev = X0 * Math.exp(mu * tv);
+      const cx = pad.l + (tv / T) * pwG;
+      const cy = pad.t + phG - (Math.min(ev, maxG) / maxG) * phG;
+      if (i === 0) ctxG.moveTo(cx, cy); else ctxG.lineTo(cx, cy);
+    }
+    ctxG.stroke();
+    ctxG.setLineDash([]);
+
+    // 2. OU Canvas
+    const cO = document.getElementById('canvas-ou');
+    const { ctx: ctxO, w: wO, h: hO } = setupCanvas(cO);
+    const pwO = wO - pad.l - pad.r;
+    const phO = hO - pad.t - pad.b;
+
+    let minO = Math.min(X0, mEq - 3.2 * ouSdInf);
+    let maxO = Math.max(X0, mEq + 3.2 * ouSdInf);
+    ouPaths.forEach(p => p.forEach(v => {
+      if (v < minO) minO = v;
+      if (v > maxO) maxO = v;
+    }));
+
+    ctxO.clearRect(0, 0, wO, hO);
+    drawGrid(ctxO, wO, hO, pad, minO, maxO, 0, T);
+
+    // Stationary +-2 SD band
+    const yBandTop = pad.t + phO - ((mEq + 2 * ouSdInf - minO) / (maxO - minO)) * phO;
+    const yBandBot = pad.t + phO - ((mEq - 2 * ouSdInf - minO) / (maxO - minO)) * phO;
+    ctxO.fillStyle = 'rgba(181, 73, 43, 0.08)';
+    ctxO.fillRect(pad.l, Math.max(pad.t, yBandTop), pwO, Math.min(phO, yBandBot - yBandTop));
+
+    ouPaths.forEach((path, idx) => {
+      ctxO.strokeStyle = idx === 0 ? '#1E3A5F' : 'rgba(30, 58, 95, 0.24)';
+      ctxO.lineWidth = idx === 0 ? 2 : 1.1;
+      ctxO.beginPath();
+      path.forEach((v, i) => {
+        const cx = pad.l + (i / steps) * pwO;
+        const cy = pad.t + phO - ((v - minO) / (maxO - minO)) * phO;
+        if (i === 0) ctxO.moveTo(cx, cy); else ctxO.lineTo(cx, cy);
+      });
+      ctxO.stroke();
+    });
+
+    // Mean-reverting expectation curve E[X_t]
+    ctxO.strokeStyle = '#B5492B';
+    ctxO.setLineDash([5, 4]);
+    ctxO.lineWidth = 2.2;
+    ctxO.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const tv = (T * i) / 100;
+      const ev = mEq + (X0 - mEq) * Math.exp(-theta * tv);
+      const cx = pad.l + (tv / T) * pwO;
+      const cy = pad.t + phO - ((ev - minO) / (maxO - minO)) * phO;
+      if (i === 0) ctxO.moveTo(cx, cy); else ctxO.lineTo(cx, cy);
+    }
+    ctxO.stroke();
+    ctxO.setLineDash([]);
+
+    // 3. Overlaid Terminal Histograms (GBM vs OU)
+    const cH = document.getElementById('canvas-sde-hist');
+    const { ctx: ctxH, w: wH, h: hH } = setupCanvas(cH);
+    const pwH = wH - pad.l - pad.r;
+    const phH = hH - pad.t - pad.b;
+
+    const allVals = [...gbmTerm, ...ouTerm].filter(v => isFinite(v));
+    allVals.sort((a, b) => a - b);
+    const lo = Math.min(0, allVals[Math.floor(allVals.length * 0.01)]);
+    const hi = allVals[Math.floor(allVals.length * 0.98)] * 1.08;
+    const bins = 36;
+    const bw = (hi - lo) / bins;
+
+    const cntG = new Array(bins).fill(0);
+    const cntO = new Array(bins).fill(0);
+    gbmTerm.forEach(v => { const i = Math.floor((v - lo) / bw); if (i >= 0 && i < bins) cntG[i]++; });
+    ouTerm.forEach(v => { const i = Math.floor((v - lo) / bw); if (i >= 0 && i < bins) cntO[i]++; });
+
+    const densG = cntG.map(c => c / (gbmTerm.length * bw));
+    const densO = cntO.map(c => c / (ouTerm.length * bw));
+    const maxD = Math.max(...densG, ...densO) * 1.15;
+
+    ctxH.clearRect(0, 0, wH, hH);
+    drawGrid(ctxH, wH, hH, pad, 0, maxD, lo, hi);
+
+    const barPx = pwH / bins;
+    for (let i = 0; i < bins; i++) {
+      const x = pad.l + i * barPx;
+      const h1 = (densG[i] / maxD) * phH;
+      const h2 = (densO[i] / maxD) * phH;
+      ctxH.fillStyle = 'rgba(24, 58, 55, 0.35)';
+      ctxH.fillRect(x, pad.t + phH - h1, barPx - 1, h1);
+      ctxH.fillStyle = 'rgba(181, 73, 43, 0.32)';
+      ctxH.fillRect(x, pad.t + phH - h2, barPx - 1, h2);
+    }
+
+    ctxH.font = '11.5px "IBM Plex Mono"';
+    ctxH.fillStyle = '#183A37';
+    ctxH.textAlign = 'left';
+    ctxH.fillText('■ GBM Terminal S_T (Right-skewed Lognormal)', pad.l + 12, pad.t + 18);
+    ctxH.fillStyle = '#B5492B';
+    ctxH.fillText('■ OU Terminal X_T (Symmetric Stationary Gaussian)', pad.l + 12, pad.t + 36);
+  }
+
+  function drawGrid(ctx, w, h, pad, minY, maxY, minX, maxX) {
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    ctx.strokeStyle = '#ECEAE3';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 3; g++) {
+      const y = pad.t + (ph * g) / 3;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      ctx.fillStyle = '#8A8880';
+      ctx.font = '10.5px "IBM Plex Mono"';
+      ctx.textAlign = 'right';
+      ctx.fillText((maxY - ((maxY - minY) * g) / 3).toFixed(2), pad.l - 6, y + 4);
+    }
+    for (let g = 0; g <= 4; g++) {
+      const x = pad.l + (pw * g) / 4;
+      ctx.fillStyle = '#8A8880';
+      ctx.font = '10.5px "IBM Plex Mono"';
+      ctx.textAlign = 'center';
+      ctx.fillText((minX + ((maxX - minX) * g) / 4).toFixed(1), x, h - 8);
+    }
+  }
+
+  document.querySelectorAll('[data-scheme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-scheme]').forEach(b => b.classList.remove('active-preset'));
+      btn.classList.add('active-preset');
+      scheme1 = btn.dataset.scheme;
+      runPart1();
+    });
+  });
+
+  ['x0-slider', 'mu-slider', 'theta-slider', 'ou-mean-slider', 'sigma-slider', 'T1-slider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', runPart1);
+  });
+  document.getElementById('btn-resim-1').addEventListener('click', runPart1);
+
+  // =========================================================================
+  // PART 2: MULTINOMIAL TO POISSON LIMIT
+  // =========================================================================
+  let sim2 = null;
+
+  function poissonPMF(k, lam) {
+    let logP = -lam + k * Math.log(lam);
+    for (let i = 2; i <= k; i++) logP -= Math.log(i);
+    return Math.exp(logP);
+  }
+
+  function binomialPMF(k, n, p) {
+    if (k > n) return 0;
+    let logC = 0;
+    for (let i = 1; i <= k; i++) logC += Math.log(n - k + i) - Math.log(i);
+    return Math.exp(logC + k * Math.log(p) + (n - k) * Math.log(1 - p));
+  }
+
+  function runPart2() {
+    const n = parseInt(document.getElementById('n-mult-slider').value, 10);
+    const l1 = parseFloat(document.getElementById('l1-slider').value);
+    const l2 = parseFloat(document.getElementById('l2-slider').value);
+
+    document.getElementById('n-mult-val').textContent = `n = ${n}`;
+    document.getElementById('l1-val').textContent = `λ₁ = ${l1.toFixed(1)}`;
+    document.getElementById('l2-val').textContent = `λ₂ = ${l2.toFixed(1)}`;
+
+    const p1 = Math.min(0.45, l1 / n);
+    const p2 = Math.min(0.45, l2 / n);
+    const M = 5000;
+
+    const x1Counts = [];
+    const x2Counts = [];
+    const maxK = Math.max(12, Math.ceil(l1 + 4 * Math.sqrt(l1)));
+    const empFreq = new Array(maxK + 1).fill(0);
+
+    for (let m = 0; m < M; m++) {
+      let c1 = 0, c2 = 0;
+      for (let i = 0; i < n; i++) {
+        const u = Math.random();
+        if (u < p1) c1++;
+        else if (u < p1 + p2) c2++;
+      }
+      x1Counts.push(c1);
+      x2Counts.push(c2);
+      if (c1 <= maxK) empFreq[c1]++;
+    }
+
+    const empPMF = empFreq.map(c => c / M);
+    const poisPMF = Array.from({ length: maxK + 1 }, (_, k) => poissonPMF(k, l1));
+
+    // Exact TVD between Binomial(n, l1/n) and Poisson(l1)
+    let tvd = 0;
+    for (let k = 0; k <= Math.max(n, maxK + 10); k++) {
+      tvd += 0.5 * Math.abs(binomialPMF(k, n, p1) - poissonPMF(k, l1));
+    }
+
+    const m1 = x1Counts.reduce((a, b) => a + b, 0) / M;
+    const m2 = x2Counts.reduce((a, b) => a + b, 0) / M;
+    let cov = 0;
+    for (let i = 0; i < M; i++) cov += (x1Counts[i] - m1) * (x2Counts[i] - m2);
+    cov /= (M - 1);
+
+    document.getElementById('m-p1').textContent = p1.toFixed(4);
+    document.getElementById('m-tvd').textContent = tvd.toFixed(4);
+    document.getElementById('m-cov').textContent = cov.toFixed(4);
+    document.getElementById('m-cov-theo').textContent = `Theory: -λ₁λ₂/n = ${(-(l1 * l2) / n).toFixed(4)}`;
+    document.getElementById('m-x1-mean').textContent = m1.toFixed(3);
+    document.getElementById('m-x1-theo').textContent = `Fixed λ₁ = ${l1.toFixed(2)}`;
+
+    sim2 = { n, l1, l2, empPMF, poisPMF, maxK, x1Counts, x2Counts };
+    renderPart2();
+  }
+
+  function renderPart2() {
+    if (!sim2) return;
+    const { l1, empPMF, poisPMF, maxK } = sim2;
+
+    // 1. PMF Bar + Line Chart
+    const c1 = document.getElementById('canvas-mult-pmf');
+    const { ctx, w, h } = setupCanvas(c1);
+    const pad = { l: 44, r: 16, t: 18, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const maxY = Math.max(...empPMF, ...poisPMF) * 1.18;
+
+    ctx.clearRect(0, 0, w, h);
+    drawGrid(ctx, w, h, pad, 0, maxY, 0, maxK);
+
+    const slotW = pw / (maxK + 1);
+    for (let k = 0; k <= maxK; k++) {
+      const bx = pad.l + k * slotW + slotW * 0.15;
+      const bw = slotW * 0.7;
+      const bh = (empPMF[k] / maxY) * ph;
+      ctx.fillStyle = 'rgba(24, 58, 55, 0.28)';
+      ctx.fillRect(bx, pad.t + ph - bh, bw, bh);
+    }
+
+    ctx.strokeStyle = '#B5492B';
+    ctx.fillStyle = '#B5492B';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let k = 0; k <= maxK; k++) {
+      const cx = pad.l + (k + 0.5) * slotW;
+      const cy = pad.t + ph - (poisPMF[k] / maxY) * ph;
+      if (k === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+    for (let k = 0; k <= maxK; k++) {
+      const cx = pad.l + (k + 0.5) * slotW;
+      const cy = pad.t + ph - (poisPMF[k] / maxY) * ph;
+      ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. TVD decay curve across n
+    const c2 = document.getElementById('canvas-tvd-curve');
+    const { ctx: ctx2, w: w2, h: h2 } = setupCanvas(c2);
+    const pw2 = w2 - pad.l - pad.r;
+    const ph2 = h2 - pad.t - pad.b;
+
+    const nGrid = [10, 15, 20, 30, 40, 60, 80, 120, 160, 220, 300, 450, 650, 1000];
+    const tvdVals = nGrid.map(nv => {
+      const pv = Math.min(0.45, l1 / nv);
+      let d = 0;
+      for (let k = 0; k <= Math.max(nv, 25); k++) d += 0.5 * Math.abs(binomialPMF(k, nv, pv) - poissonPMF(k, l1));
+      return d;
+    });
+    const maxTvd = Math.max(...tvdVals) * 1.15;
+
+    ctx2.clearRect(0, 0, w2, h2);
+    drawGrid(ctx2, w2, h2, pad, 0, maxTvd, 10, 1000);
+
+    ctx2.strokeStyle = '#183A37';
+    ctx2.lineWidth = 2.4;
+    ctx2.beginPath();
+    nGrid.forEach((nv, idx) => {
+      const cx = pad.l + ((nv - 10) / 990) * pw2;
+      const cy = pad.t + ph2 - (tvdVals[idx] / maxTvd) * ph2;
+      if (idx === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+    });
+    ctx2.stroke();
+  }
+
+  ['n-mult-slider', 'l1-slider', 'l2-slider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', runPart2);
+  });
+  document.getElementById('btn-resim-2').addEventListener('click', runPart2);
+
+  // =========================================================================
+  // PART 3: MARKOV & CHEBYSHEV INEQUALITIES
+  // =========================================================================
+  let dist3 = 'exp';
+
+  function renderPart3() {
+    const param = parseFloat(document.getElementById('rate3-slider').value);
+    const k = parseFloat(document.getElementById('k3-slider').value);
+
+    document.getElementById('rate3-val').textContent = param.toFixed(2);
+    document.getElementById('k3-val').textContent = `k = ${k.toFixed(2)} σ`;
+
+    let mu = 0, sigma = 1, exactCheb = 0, exactMarkov = 0, boundMarkov = 1, aThresh = 1;
+    const boundCheb = Math.min(1, 1 / (k * k));
+
+    if (dist3 === 'exp') {
+      // X ~ Exp(lambda = param)
+      mu = 1 / param;
+      sigma = 1 / param;
+      aThresh = mu + k * sigma;
+      // |X - mu| >= k*sigma <=> X >= mu + k*sigma (since mu - k*sigma < 0 for k > 1)
+      exactCheb = Math.exp(-param * aThresh);
+      exactMarkov = Math.exp(-param * aThresh);
+      boundMarkov = Math.min(1, mu / aThresh);
+    } else if (dist3 === 'normal') {
+      // X = |Z| * param (Half-Normal, non-negative so both Markov and Chebyshev apply)
+      mu = param * Math.sqrt(2 / Math.PI);
+      sigma = param * Math.sqrt(1 - 2 / Math.PI);
+      aThresh = mu + k * sigma;
+      const low = Math.max(0, mu - k * sigma);
+      const tailUpper = 1 - erf(aThresh / (param * Math.sqrt(2)));
+      const tailLower = low > 0 ? erf(low / (param * Math.sqrt(2))) : 0;
+      exactCheb = tailUpper + tailLower;
+      exactMarkov = tailUpper;
+      boundMarkov = Math.min(1, mu / aThresh);
+    } else {
+      // X ~ Poisson(lambda = param * 2)
+      const lam = param * 2;
+      mu = lam;
+      sigma = Math.sqrt(lam);
+      aThresh = mu + k * sigma;
+      const low = mu - k * sigma;
+      let pTail = 0, pUpper = 0;
+      for (let x = 0; x <= Math.ceil(lam + 8 * sigma + 10); x++) {
+        const p = poissonPMF(x, lam);
+        if (Math.abs(x - mu) >= k * sigma) pTail += p;
+        if (x >= aThresh) pUpper += p;
+      }
+      exactCheb = pTail;
+      exactMarkov = pUpper;
+      boundMarkov = Math.min(1, mu / aThresh);
+    }
+
+    document.getElementById('m-exact-cheb').textContent = exactCheb.toFixed(4);
+    document.getElementById('m-bound-cheb').textContent = boundCheb.toFixed(4);
+    document.getElementById('m-exact-markov').textContent = exactMarkov.toFixed(4);
+    document.getElementById('m-a-val').textContent = `Threshold a = ${aThresh.toFixed(2)}`;
+    document.getElementById('m-bound-markov').textContent = boundMarkov.toFixed(4);
+
+    // 1. Distribution + Shaded Tail Canvas
+    const c1 = document.getElementById('canvas-tail-dist');
+    const { ctx, w, h } = setupCanvas(c1);
+    const pad = { l: 44, r: 16, t: 18, b: 28 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const maxX = mu + 4.8 * sigma;
+    ctx.clearRect(0, 0, w, h);
+
+    if (dist3 === 'exp' || dist3 === 'normal') {
+      const pdf = x => {
+        if (x < 0) return 0;
+        if (dist3 === 'exp') return param * Math.exp(-param * x);
+        return (Math.sqrt(2 / Math.PI) / param) * Math.exp(-(x * x) / (2 * param * param));
+      };
+      const maxY = pdf(0) * 1.15;
+      drawGrid(ctx, w, h, pad, 0, maxY, 0, maxX);
+
+      // Fill tail X >= mu + k*sigma
+      ctx.fillStyle = 'rgba(181, 73, 43, 0.30)';
+      ctx.beginPath();
+      const startI = Math.floor((aThresh / maxX) * 160);
+      ctx.moveTo(pad.l + (aThresh / maxX) * pw, pad.t + ph);
+      for (let i = startI; i <= 160; i++) {
+        const xv = (maxX * i) / 160;
+        ctx.lineTo(pad.l + (xv / maxX) * pw, pad.t + ph - (pdf(xv) / maxY) * ph);
+      }
+      ctx.lineTo(pad.l + pw, pad.t + ph);
+      ctx.closePath();
+      ctx.fill();
+
+      // Density Curve
+      ctx.strokeStyle = '#183A37';
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const xv = (maxX * i) / 160;
+        const cx = pad.l + (xv / maxX) * pw;
+        const cy = pad.t + ph - (pdf(xv) / maxY) * ph;
+        if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+      }
+      ctx.stroke();
+    } else {
+      const lam = param * 2;
+      const topK = Math.ceil(maxX);
+      const pmfs = Array.from({ length: topK + 1 }, (_, x) => poissonPMF(x, lam));
+      const maxY = Math.max(...pmfs) * 1.18;
+      drawGrid(ctx, w, h, pad, 0, maxY, 0, topK);
+      const slotW = pw / (topK + 1);
+      for (let x = 0; x <= topK; x++) {
+        const isTail = Math.abs(x - mu) >= k * sigma;
+        ctx.fillStyle = isTail ? 'rgba(181, 73, 43, 0.65)' : 'rgba(24, 58, 55, 0.28)';
+        const bh = (pmfs[x] / maxY) * ph;
+        ctx.fillRect(pad.l + x * slotW + 1, pad.t + ph - bh, slotW - 2, bh);
+      }
+    }
+
+    // 2. Chebyshev 1/k^2 vs Exact Tail Curve
+    const c2 = document.getElementById('canvas-cheb-curve');
+    const { ctx: ctx2, w: w2, h: h2 } = setupCanvas(c2);
+    const pw2 = w2 - pad.l - pad.r;
+    const ph2 = h2 - pad.t - pad.b;
+
+    ctx2.clearRect(0, 0, w2, h2);
+    drawGrid(ctx2, w2, h2, pad, 0, 1.0, 1.0, 4.5);
+
+    // 1/k^2 curve
+    ctx2.strokeStyle = '#B5492B';
+    ctx2.lineWidth = 2.2;
+    ctx2.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const kv = 1.0 + (3.5 * i) / 100;
+      const bv = Math.min(1, 1 / (kv * kv));
+      const cx = pad.l + ((kv - 1.0) / 3.5) * pw2;
+      const cy = pad.t + ph2 - bv * ph2;
+      if (i === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+    }
+    ctx2.stroke();
+
+    // Exact tail curve
+    ctx2.strokeStyle = '#183A37';
+    ctx2.lineWidth = 2.2;
+    ctx2.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const kv = 1.0 + (3.5 * i) / 100;
+      let ev = 0;
+      if (dist3 === 'exp') ev = Math.exp(-(1 + kv));
+      else if (dist3 === 'normal') {
+        const a = mu + kv * sigma;
+        const lo = Math.max(0, mu - kv * sigma);
+        ev = (1 - erf(a / (param * Math.sqrt(2)))) + (lo > 0 ? erf(lo / (param * Math.sqrt(2))) : 0);
+      } else {
+        const lam = param * 2;
+        for (let x = 0; x <= Math.ceil(lam + 8 * sigma + 10); x++) {
+          if (Math.abs(x - mu) >= kv * sigma) ev += poissonPMF(x, lam);
+        }
+      }
+      const cx = pad.l + ((kv - 1.0) / 3.5) * pw2;
+      const cy = pad.t + ph2 - ev * ph2;
+      if (i === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+    }
+    ctx2.stroke();
+
+    // Vertical marker at current k
+    const kx = pad.l + ((k - 1.0) / 3.5) * pw2;
+    ctx2.strokeStyle = '#161615';
+    ctx2.setLineDash([4, 3]);
+    ctx2.beginPath(); ctx2.moveTo(kx, pad.t); ctx2.lineTo(kx, pad.t + ph2); ctx2.stroke();
+    ctx2.setLineDash([]);
+  }
+
+  document.querySelectorAll('[data-dist]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-dist]').forEach(b => b.classList.remove('active-preset'));
+      btn.classList.add('active-preset');
+      dist3 = btn.dataset.dist;
+      renderPart3();
+    });
+  });
+
+  ['rate3-slider', 'k3-slider'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderPart3);
+  });
+
+  // CSV Export
+  document.getElementById('btn-export-csv').addEventListener('click', () => {
+    let csv = '';
+    if (activeTab === 'part1' && sim1) {
+      csv = 'path_index,GBM_terminal_ST,OU_terminal_XT\n' +
+        sim1.gbmTerm.map((g, i) => `${i + 1},${g.toFixed(6)},${sim1.ouTerm[i].toFixed(6)}`).join('\n');
+    } else if (activeTab === 'part2' && sim2) {
+      csv = 'trial_index,category1_X1,category2_X2\n' +
+        sim2.x1Counts.slice(0, 500).map((x1, i) => `${i + 1},${x1},${sim2.x2Counts[i]}`).join('\n');
+    } else {
+      csv = 'k_sigma,chebyshev_bound_1_over_k2\n' +
+        [1.5, 2.0, 2.5, 3.0, 3.5, 4.0].map(kv => `${kv},${(1 / (kv * kv)).toFixed(6)}`).join('\n');
+    }
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `homework10_${activeTab}_data.csv`;
+    a.click();
+  });
+
+  window.addEventListener('resize', () => {
+    if (activeTab === 'part1') renderPart1();
+    if (activeTab === 'part2') renderPart2();
+    if (activeTab === 'part3') renderPart3();
+  });
+
+  runPart1();
+  runPart2();
+  renderPart3();
+</script>
+</body>
+</html>
